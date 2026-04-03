@@ -1,0 +1,60 @@
+{
+  "myOrders": {
+    "title": "My Orders",
+    "tabs": {
+      "responses": "Responses",
+      "inWork": "In Work"
+    },
+    "infoBanner": {
+      "title": "MY ORDERS INFORMATION",
+      "description": "Track your responses and manage active projects. Monitor your tariff limits in real-time.",
+      "availableInPlan": "Available in plan:",
+      "freeSlots": "Free slots",
+      "leads": "Leads",
+      "of": "of",
+      "slots": "slots",
+      "leadsUnit": "leads",
+      "lowSlots": "Few slots left. Consider upgrading your plan.",
+      "noSlots": "Slots are over. Upgrade your plan.",
+      "lowLeads": "Few leads left. Consider upgrading your plan.",
+      "noLeads": "Leads are over. Upgrade your plan."
+    },
+    "responses": {
+      "empty": {
+        "title": "No active responses",
+        "desc": "Respond to orders to see them here",
+        "action": "Find Orders"
+      },
+      "sentAgo": "Response sent",
+      "withdrawButton": "Withdraw Response",
+      "disclaimer": "Use the maximum number of slots to get more leads"
+    },
+    "inWork": {
+      "empty": {
+        "title": "No active orders",
+        "desc": "Orders will appear here after customer sends contacts or selects you as executor",
+        "action": "My Responses"
+      },
+      "disclaimer": "Try to contact customers as soon as possible after receiving their contacts to increase the chances of taking the order"
+    },
+    "customerContacts": "Customer contacts:",
+    "actions": {
+      "sendContacts": "Send My Contacts",
+      "takeOrder": "Take Order",
+      "completeWork": "Complete Work",
+      "refuseOrder": "Refuse Order"
+    },
+    "status": {
+      "waitingSelection": "Waiting for selection",
+      "waitingConfirmation": "Awaiting confirmation"
+    },
+    "firstResponse": {
+      "title": "Great! Your first response has been sent",
+      "description": "Now wait for a response from the customer. We will send you a notification when the customer sends their contacts.",
+      "tip1": "Follow notifications - you will receive a message when the customer responds",
+      "tip2": "Use all available response slots to get the maximum number of leads",
+      "tip3": "The faster you contact the customer, the higher the chance to get the order"
+    }
+  }
+}
+

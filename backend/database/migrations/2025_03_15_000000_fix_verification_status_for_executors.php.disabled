@@ -1,0 +1,86 @@
+<?php
+
+use Illuminate\Database\Migrations\Migration;
+use Illuminate\Database\Schema\Blueprint;
+use Illuminate\Support\Facades\Schema;
+use Illuminate\Support\Facades\DB;
+use App\Enums\Users\Type;
+use App\Enums\Users\VerificationStatus;
+
+return new class extends Migration
+{
+    /**
+     * Run the migrations.
+     * 
+     * Эта миграция исправляет verification_status для исполнителей:
+     * - Если лицензия НЕ загружена и статус Pending (0) или NULL -> устанавливаем NotUploaded (4)
+     * - Если лицензия загружена и статус NULL -> устанавливаем Pending (0)
+     */
+    public function up(): void
+    {
+        DB::transaction(function () {
+            // 1. Для исполнителей БЕЗ загруженной лицензии:
+            //    Если статус Pending (0) или NULL -> устанавливаем NotUploaded (4)
+            $executorsWithoutLicense = DB::table('users')
+                ->where('type', Type::Executor->value)
+                ->whereNull('license_file_path')
+                ->where(function ($query) {
+                    $query->whereNull('verification_status')
+                          ->orWhere('verification_status', VerificationStatus::Pending->value);
+                })
+                ->update([
+                    'verification_status' => VerificationStatus::NotUploaded->value,
+                    'verification_comment' => 'Status updated by migration: License not yet uploaded',
+                    'verified_at' => null,
+                ]);
+
+            \Log::info('Migration: Fixed verification status for executors without license', [
+                'updated_count' => $executorsWithoutLicense,
+            ]);
+
+            // 2. Для исполнителей С загруженной лицензией:
+            //    Если статус NULL -> устанавливаем Pending (0) для ожидания проверки
+            $executorsWithLicense = DB::table('users')
+                ->where('type', Type::Executor->value)
+                ->whereNotNull('license_file_path')
+                ->whereNull('verification_status')
+                ->update([
+                    'verification_status' => VerificationStatus::Pending->value,
+                    'verification_comment' => 'Status updated by migration: License pending review',
+                ]);
+
+            \Log::info('Migration: Fixed verification status for executors with license', [
+                'updated_count' => $executorsWithLicense,
+            ]);
+
+            // 3. Для заказчиков:
+            //    Если статус NULL или Pending (0) -> устанавливаем NotRequired (3)
+            $customers = DB::table('users')
+                ->where('type', Type::Customer->value)
+                ->where(function ($query) {
+                    $query->whereNull('verification_status')
+                          ->orWhere('verification_status', VerificationStatus::Pending->value);
+                })
+                ->update([
+                    'verification_status' => VerificationStatus::NotRequired->value,
+                    'verification_comment' => 'Status updated by migration: Verification not required for customers',
+                    'verified_at' => null,
+                ]);
+
+            \Log::info('Migration: Fixed verification status for customers', [
+                'updated_count' => $customers,
+            ]);
+        });
+    }
+
+    /**
+     * Reverse the migrations.
+     */
+    public function down(): void
+    {
+        // Не откатываем изменения, так как это исправление данных
+        // При необходимости можно вручную изменить статусы через админ-панель
+        \Log::info('Migration rollback: Skipping reversal of verification status fixes');
+    }
+};
+

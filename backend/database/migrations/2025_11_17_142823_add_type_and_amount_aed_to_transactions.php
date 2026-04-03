@@ -1,0 +1,36 @@
+<?php
+
+use Illuminate\Database\Migrations\Migration;
+use Illuminate\Database\Schema\Blueprint;
+use Illuminate\Support\Facades\Schema;
+
+return new class extends Migration
+{
+    /**
+     * Run the migrations.
+     */
+    public function up(): void
+    {
+        Schema::table('transaction', function (Blueprint $table) {
+            $table->string('type', 50)->nullable()
+                ->comment('response_payment, top_up, subscription, etc')
+                ->after('status');
+            $table->decimal('amount_aed', 10, 2)->nullable()
+                ->comment('Сумма в дирхамах')
+                ->after('amount');
+            
+            $table->index('type');
+        });
+    }
+
+    /**
+     * Reverse the migrations.
+     */
+    public function down(): void
+    {
+        Schema::table('transaction', function (Blueprint $table) {
+            $table->dropIndex(['type']);
+            $table->dropColumn(['type', 'amount_aed']);
+        });
+    }
+};

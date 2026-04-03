@@ -1,0 +1,344 @@
+services:
+  # ============================================
+  # PHP-FPM Service
+  # ============================================
+  php:
+    build:
+      context: .
+      dockerfile: Dockerfile
+      args:
+        - APP_ENV=local
+    container_name: buildify-php
+    restart: unless-stopped
+    volumes:
+      # Монтируем только необходимые директории для разработки
+      - ./storage/app/public:/var/www/html/storage/app/public:rw
+      - ./storage/logs:/var/www/html/storage/logs:rw
+      # Для разработки: монтируем код для hot reload
+      - .:/var/www/html:cached
+    environment:
+      # Database
+      - DB_CONNECTION=pgsql
+      - DB_HOST=postgres
+      - DB_PORT=5432
+      - DB_DATABASE=${DB_DATABASE:-buildify_new}
+      - DB_USERNAME=${DB_USERNAME:-buildify}
+      - DB_PASSWORD=${DB_PASSWORD:-secret}
+      
+      # Cache & Queue
+      - CACHE_DRIVER=redis
+      - REDIS_HOST=redis
+      - REDIS_PORT=6379
+      - QUEUE_CONNECTION=redis
+      - BROADCAST_DRIVER=pusher
+      
+      # WebSocket (Soketi)
+      - PUSHER_APP_ID=buildlify-app
+      - PUSHER_APP_KEY=app-key
+      - PUSHER_APP_SECRET=buildlify-secret
+      - PUSHER_HOST=soketi
+      - PUSHER_PORT=6001
+      - PUSHER_SCHEME=http
+      - PUSHER_APP_CLUSTER=mt1
+      
+      # OpenAI (используем переменные окружения из .env)
+      - OPENAI_API_KEY=${OPENAI_API_KEY}
+      - OPENAI_ORGANIZATION=${OPENAI_ORGANIZATION:-}
+      - OPENAI_REQUEST_TIMEOUT=120
+      
+      # Stability AI (Stable Diffusion)
+      - STABILITY_API_KEY=${STABILITY_API_KEY}
+      - STABILITY_API_HOST=${STABILITY_API_HOST:-https://api.stability.ai}
+      - STABILITY_ENGINE_ID=${STABILITY_ENGINE_ID:-stable-diffusion-xl-1024-v1-0}
+      
+      # Proxy Configuration (SOCKS5) - configure if needed
+      # - HTTP_PROXY=socks5://user:pass@proxy-host:port
+      # - HTTPS_PROXY=socks5://user:pass@proxy-host:port
+      # - ALL_PROXY=socks5://user:pass@proxy-host:port
+      - NO_PROXY=localhost,127.0.0.1,postgres,redis,soketi,nginx
+
+      # App
+      - APP_ENV=${APP_ENV:-local}
+      - APP_DEBUG=${APP_DEBUG:-true}
+      - APP_URL=${APP_URL:-http://localhost:3000}
+    depends_on:
+      postgres:
+        condition: service_healthy
+      redis:
+        condition: service_healthy
+    healthcheck:
+      test: ["CMD-SHELL", "pidof php-fpm || exit 1"]
+      interval: 30s
+      timeout: 10s
+      retries: 3
+      start_period: 40s
+    networks:
+      - buildify-network
+
+  # ============================================
+  # Queue Worker 1 (для параллельной генерации)
+  # ============================================
+  queue-worker-1:
+    build:
+      context: .
+      dockerfile: Dockerfile
+      args:
+        - APP_ENV=local
+    container_name: buildify-queue-worker-1
+    restart: unless-stopped
+    entrypoint: []
+    command: >
+      sh -c "
+      echo 'Waiting for database...';
+      until php -r \"new PDO('pgsql:host=postgres;port=5432;dbname=' . getenv('DB_DATABASE'),'buildify',getenv('DB_PASSWORD'));\" 2>/dev/null; do sleep 1; done;
+      echo 'Starting queue worker...';
+      php artisan queue:work redis --queue=design-images,default --tries=2 --timeout=240 --sleep=3 --verbose
+      "
+    volumes:
+      - ./storage/app/public:/var/www/html/storage/app/public:rw
+      - ./storage/logs:/var/www/html/storage/logs:rw
+      - .:/var/www/html:cached
+    environment:
+      # Database
+      - DB_CONNECTION=pgsql
+      - DB_HOST=postgres
+      - DB_PORT=5432
+      - DB_DATABASE=${DB_DATABASE:-buildify_new}
+      - DB_USERNAME=${DB_USERNAME:-buildify}
+      - DB_PASSWORD=${DB_PASSWORD:-secret}
+      
+      # Cache & Queue
+      - CACHE_DRIVER=redis
+      - REDIS_HOST=redis
+      - REDIS_PORT=6379
+      - QUEUE_CONNECTION=redis
+      - BROADCAST_DRIVER=pusher
+      
+      # WebSocket (Soketi)
+      - PUSHER_APP_ID=buildlify-app
+      - PUSHER_APP_KEY=app-key
+      - PUSHER_APP_SECRET=buildlify-secret
+      - PUSHER_HOST=soketi
+      - PUSHER_PORT=6001
+      - PUSHER_SCHEME=http
+      - PUSHER_APP_CLUSTER=mt1
+      
+      # OpenAI
+      - OPENAI_API_KEY=${OPENAI_API_KEY}
+      - OPENAI_ORGANIZATION=${OPENAI_ORGANIZATION:-}
+      - OPENAI_REQUEST_TIMEOUT=120
+      
+      # Stability AI
+      - STABILITY_API_KEY=${STABILITY_API_KEY}
+      - STABILITY_API_HOST=${STABILITY_API_HOST:-https://api.stability.ai}
+      - STABILITY_ENGINE_ID=${STABILITY_ENGINE_ID:-stable-diffusion-xl-1024-v1-0}
+      
+      # Proxy Configuration - configure if needed
+      # - HTTP_PROXY=socks5://user:pass@proxy-host:port
+      # - HTTPS_PROXY=socks5://user:pass@proxy-host:port
+      # - ALL_PROXY=socks5://user:pass@proxy-host:port
+      - NO_PROXY=localhost,127.0.0.1,postgres,redis,soketi,nginx
+      
+      # App
+      - APP_ENV=${APP_ENV:-local}
+      - APP_DEBUG=${APP_DEBUG:-true}
+      - APP_URL=${APP_URL:-http://localhost:3000}
+    depends_on:
+      postgres:
+        condition: service_healthy
+      redis:
+        condition: service_healthy
+    networks:
+      - buildify-network
+
+  # ============================================
+  # Queue Worker 2 (для параллельной генерации)
+  # ============================================
+  queue-worker-2:
+    build:
+      context: .
+      dockerfile: Dockerfile
+      args:
+        - APP_ENV=local
+    container_name: buildify-queue-worker-2
+    restart: unless-stopped
+    entrypoint: []
+    command: >
+      sh -c "
+      echo 'Waiting for database...';
+      until php -r \"new PDO('pgsql:host=postgres;port=5432;dbname=' . getenv('DB_DATABASE'),'buildify',getenv('DB_PASSWORD'));\" 2>/dev/null; do sleep 1; done;
+      echo 'Starting queue worker...';
+      php artisan queue:work redis --queue=design-images,default --tries=2 --timeout=240 --sleep=3 --verbose
+      "
+    volumes:
+      - ./storage/app/public:/var/www/html/storage/app/public:rw
+      - ./storage/logs:/var/www/html/storage/logs:rw
+      - .:/var/www/html:cached
+    environment:
+      # Database
+      - DB_CONNECTION=pgsql
+      - DB_HOST=postgres
+      - DB_PORT=5432
+      - DB_DATABASE=${DB_DATABASE:-buildify_new}
+      - DB_USERNAME=${DB_USERNAME:-buildify}
+      - DB_PASSWORD=${DB_PASSWORD:-secret}
+      
+      # Cache & Queue
+      - CACHE_DRIVER=redis
+      - REDIS_HOST=redis
+      - REDIS_PORT=6379
+      - QUEUE_CONNECTION=redis
+      - BROADCAST_DRIVER=pusher
+      
+      # WebSocket (Soketi)
+      - PUSHER_APP_ID=buildlify-app
+      - PUSHER_APP_KEY=app-key
+      - PUSHER_APP_SECRET=buildlify-secret
+      - PUSHER_HOST=soketi
+      - PUSHER_PORT=6001
+      - PUSHER_SCHEME=http
+      - PUSHER_APP_CLUSTER=mt1
+      
+      # OpenAI
+      - OPENAI_API_KEY=${OPENAI_API_KEY}
+      - OPENAI_ORGANIZATION=${OPENAI_ORGANIZATION:-}
+      - OPENAI_REQUEST_TIMEOUT=120
+      
+      # Stability AI
+      - STABILITY_API_KEY=${STABILITY_API_KEY}
+      - STABILITY_API_HOST=${STABILITY_API_HOST:-https://api.stability.ai}
+      - STABILITY_ENGINE_ID=${STABILITY_ENGINE_ID:-stable-diffusion-xl-1024-v1-0}
+      
+      # Proxy Configuration - configure if needed
+      # - HTTP_PROXY=socks5://user:pass@proxy-host:port
+      # - HTTPS_PROXY=socks5://user:pass@proxy-host:port
+      # - ALL_PROXY=socks5://user:pass@proxy-host:port
+      - NO_PROXY=localhost,127.0.0.1,postgres,redis,soketi,nginx
+      
+      # App
+      - APP_ENV=${APP_ENV:-local}
+      - APP_DEBUG=${APP_DEBUG:-true}
+      - APP_URL=${APP_URL:-http://localhost:3000}
+    depends_on:
+      postgres:
+        condition: service_healthy
+      redis:
+        condition: service_healthy
+    networks:
+      - buildify-network
+
+  # ============================================
+  # Nginx Web Server
+  # ============================================
+  nginx:
+    image: nginx:1.27-alpine
+    container_name: buildify-nginx
+    restart: unless-stopped
+    ports:
+      - "${APP_PORT:-3000}:80"
+    volumes:
+      # Монтируем код для обслуживания статики
+      - .:/var/www/html:ro
+      - ./storage/app/public:/var/www/html/storage/app/public:ro
+      - ./service/site.conf:/etc/nginx/conf.d/default.conf:ro
+      # Логи nginx
+      - nginx_logs:/var/log/nginx
+    depends_on:
+      - php
+    healthcheck:
+      test: ["CMD", "wget", "--quiet", "--tries=1", "--spider", "http://127.0.0.1/"]
+      interval: 30s
+      timeout: 10s
+      retries: 3
+    networks:
+      - buildify-network
+
+  # ============================================
+  # PostgreSQL Database
+  # ============================================
+  postgres:
+    image: postgres:15-alpine
+    container_name: buildify-postgres
+    restart: unless-stopped
+    environment:
+      - POSTGRES_DB=${DB_DATABASE:-buildify_new}
+      - POSTGRES_USER=${DB_USERNAME:-buildify}
+      - POSTGRES_PASSWORD=${DB_PASSWORD:-secret}
+      - POSTGRES_INITDB_ARGS=--encoding=UTF-8 --lc-collate=en_US.UTF-8 --lc-ctype=en_US.UTF-8
+    ports:
+      - "${DB_PORT_EXTERNAL:-5433}:5432"
+    volumes:
+      - postgres_data:/var/lib/postgresql/data
+      # Бэкапы (опционально)
+      - ./database/backups:/backups
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U ${DB_USERNAME:-buildify} -d ${DB_DATABASE:-buildify_new}"]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+      start_period: 30s
+    networks:
+      - buildify-network
+
+  # ============================================
+  # Redis Cache
+  # ============================================
+  redis:
+    image: redis:7-alpine
+    container_name: buildify-redis
+    restart: unless-stopped
+    command: redis-server --appendonly yes
+    ports:
+      - "${REDIS_PORT_EXTERNAL:-6380}:6379"
+    volumes:
+      - redis_data:/data
+    healthcheck:
+      test: ["CMD", "redis-cli", "ping"]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+    networks:
+      - buildify-network
+
+  # ============================================
+  # Soketi WebSocket Server
+  # ============================================
+  soketi:
+    image: quay.io/soketi/soketi:1.4-16-alpine
+    container_name: buildify-soketi
+    restart: unless-stopped
+    ports:
+      - "${SOKETI_PORT:-6001}:6001"
+      - "${SOKETI_METRICS_PORT:-9601}:9601"
+    environment:
+      - SOKETI_DEBUG=1
+      - SOKETI_DEFAULT_APP_ID=buildlify-app
+      - SOKETI_DEFAULT_APP_KEY=app-key
+      - SOKETI_DEFAULT_APP_SECRET=buildlify-secret
+      - SOKETI_DEFAULT_APP_ENABLE_CLIENT_MESSAGES=true
+      - SOKETI_MODE=full
+    healthcheck:
+      test: ["CMD", "wget", "--quiet", "--tries=1", "--spider", "http://127.0.0.1:6001/"]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+    networks:
+      - buildify-network
+
+# ============================================
+# Volumes
+# ============================================
+volumes:
+  postgres_data:
+    driver: local
+  redis_data:
+    driver: local
+  nginx_logs:
+    driver: local
+
+# ============================================
+# Networks
+# ============================================
+networks:
+  buildify-network:
+    driver: bridge

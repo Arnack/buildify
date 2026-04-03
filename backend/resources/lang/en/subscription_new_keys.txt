@@ -1,0 +1,3 @@
+
+'leads_limit_reached' => 'You have reached your leads limit for the current subscription. Please upgrade your plan to continue.',
+'response_slots_limit_reached' => 'You have reached the maximum number of simultaneous responses. Please wait for a response from customers or upgrade your plan.',

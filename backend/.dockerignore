@@ -1,0 +1,103 @@
+# Git
+.git
+.gitignore
+.gitattributes
+
+# CI/CD
+.github
+.gitlab-ci.yml
+
+# Documentation
+*.md
+README*
+CHANGELOG*
+docs/
+
+# IDE и редакторы
+.idea
+.vscode
+.vs
+*.swp
+*.swo
+*~
+.DS_Store
+
+# Tests
+tests/
+phpunit.xml
+.phpunit.result.cache
+coverage/
+
+# Node modules и frontend assets (если есть)
+node_modules/
+npm-debug.log
+yarn-error.log
+package-lock.json
+yarn.lock
+
+# Environment файлы (кроме примеров)
+.env
+.env.*
+!.env.example
+
+# Docker файлы
+docker-compose*.yml
+Dockerfile*
+.dockerignore
+
+# Storage (будет создан внутри контейнера)
+storage/framework/cache/*
+storage/framework/sessions/*
+storage/framework/views/*
+storage/logs/*
+!storage/framework/cache/.gitignore
+!storage/framework/sessions/.gitignore
+!storage/framework/views/.gitignore
+!storage/logs/.gitignore
+
+# Public storage symlink (будет создан через artisan storage:link)
+public/storage
+
+# Bootstrap cache
+bootstrap/cache/*
+!bootstrap/cache/.gitignore
+
+# Compiled files
+*.log
+
+# Vendor (будет установлен через composer)
+vendor/
+
+# Временные файлы
+*.tmp
+*.temp
+.cache
+
+# Backup files
+*.bak
+*.backup
+*.old
+
+# Database
+database.sqlite
+*.sql
+*.dump
+
+# Скрипты для разработки
+test_*.php
+check_*.php
+backup-script.sh
+deploy.sh
+ssl-setup.sh
+start-soketi.sh
+update-openai-key.sh
+
+# Systemd services
+systemd-services/
+
+# Cookies и временные данные
+cookies.txt
+
+# Production конфиги (если нужны специфичные)
+nginx.production.conf
+env.production.template

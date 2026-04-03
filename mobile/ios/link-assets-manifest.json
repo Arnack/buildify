@@ -1,0 +1,81 @@
+{
+  "migIndex": 1,
+  "data": [
+    {
+      "path": "assets/fonts/Inter-Black.ttf",
+      "sha1": "4424c931469bac621562a1953264c29fffc67067"
+    },
+    {
+      "path": "assets/fonts/Inter-Bold.ttf",
+      "sha1": "9461e7c083137c2abe6d198f784fb0d341a527a1"
+    },
+    {
+      "path": "assets/fonts/Inter-ExtraBold.ttf",
+      "sha1": "872bc40675c084c451af1c3eb10e21c13e2008a3"
+    },
+    {
+      "path": "assets/fonts/Inter-ExtraLight.ttf",
+      "sha1": "aed9270b1ec764bb809a7bc7ddde66e39c6836c2"
+    },
+    {
+      "path": "assets/fonts/Inter-Italic.ttf",
+      "sha1": "0b141c525015d767f7143106b4a424fd282fba71"
+    },
+    {
+      "path": "assets/fonts/Inter-Light.ttf",
+      "sha1": "8a6e2acc8d9c4fbbbbefc2fb34ebfcd8216c6b6e"
+    },
+    {
+      "path": "assets/fonts/Inter-Medium.ttf",
+      "sha1": "c1d25d8c10adb45a970e71c387bbd6380f10992d"
+    },
+    {
+      "path": "assets/fonts/Inter-Regular.ttf",
+      "sha1": "6e3430f906a4b42b4b63fd8f33e498a43d9f8d84"
+    },
+    {
+      "path": "assets/fonts/Inter-SemiBold.ttf",
+      "sha1": "b4bdaf6bdd6a479b46c452a7bbae13f5cb2079bf"
+    },
+    {
+      "path": "assets/fonts/Inter-Thin.ttf",
+      "sha1": "50d48fc8e929b3a706e5d4ec58a75e89827ec7f4"
+    },
+    {
+      "path": "src/images/check_mark.png",
+      "sha1": "1fd3059043b7c1824e42316e392f0b9fe63300f8"
+    },
+    {
+      "path": "src/images/logo.png",
+      "sha1": "16c4cb668c91fabf296acf6789466e4f2d8fac88"
+    },
+    {
+      "path": "src/images/menu/home.png",
+      "sha1": "c5b6c08049c397a5e94e7fa60e3d90d86858ed62"
+    },
+    {
+      "path": "src/images/menu/list.png",
+      "sha1": "ea3e2b3d77f3fe1f173bc2502122b9fb5585cad0"
+    },
+    {
+      "path": "src/images/ok_hand.png",
+      "sha1": "716768190fccd46809aaecea0fbc2248d648ea57"
+    },
+    {
+      "path": "src/images/onboarding/customer/step1.png",
+      "sha1": "21053d08ae4a0fa5ce62cfade5242c295224b4d1"
+    },
+    {
+      "path": "src/images/onboarding/customer/step2.png",
+      "sha1": "7f80bbcf1de0a8ba485a823497649b27dd937fb4"
+    },
+    {
+      "path": "src/images/onboarding/customer/step3.png",
+      "sha1": "7b84c9efbb97313f476ff5d140a24c0d89ecbdcc"
+    },
+    {
+      "path": "src/images/worker.png",
+      "sha1": "244972a98e3851413b234565248f6ea9d9d0b22d"
+    }
+  ]
+}

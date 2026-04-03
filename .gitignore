@@ -1,0 +1,69 @@
+# Dependencies
+node_modules/
+vendor/
+
+# Environment files
+.env
+.env.local
+.env.*.local
+.env.secrets
+backend/.env.secrets
+
+# Logs
+*.log
+npm-debug.log*
+yarn-debug.log*
+yarn-error.log*
+backend/storage/logs/*
+
+# Cache & Temp
+.cache/
+.temp/
+tmp/
+temp/
+backend/storage/framework/cache/*
+backend/storage/framework/sessions/*
+backend/storage/framework/views/*
+
+# Build directories
+dist/
+build/
+.expo/
+.expo-shared/
+backend/public/hot
+backend/public/storage
+
+# IDE
+.vscode/
+.idea/
+*.swp
+*.swo
+*~
+
+# OS
+.DS_Store
+Thumbs.db
+
+# Backup files
+backup/
+backups/
+*.backup
+*.bak
+*.sql
+*.dump
+
+# Mobile
+mobile/android/build/
+mobile/android/app/build/
+mobile/ios/build/
+mobile/ios/Pods/
+mobile/.expo/
+
+# Test files
+test_*.php
+check_*.php
+cleanup_*.php
+fix_*.php
+
+buildify-v2-20251124-2023.apk
+*.apk

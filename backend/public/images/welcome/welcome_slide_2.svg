@@ -1,0 +1,53 @@
+<svg width="1080" height="1920" xmlns="http://www.w3.org/2000/svg">
+  <defs>
+    <linearGradient id="grad2" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" style="stop-color:#667eea;stop-opacity:1" />
+      <stop offset="100%" style="stop-color:#764ba2;stop-opacity:1" />
+    </linearGradient>
+  </defs>
+  <rect width="1080" height="1920" fill="url(#grad2)"/>
+  
+  <!-- AI Brain Icon -->
+  <g transform="translate(540, 750)">
+    <circle cx="0" cy="0" r="200" fill="#E8EAF6" opacity="0.3"/>
+    <circle cx="0" cy="0" r="150" fill="none" stroke="#9FA8DA" stroke-width="8" stroke-dasharray="20 10"/>
+    
+    <!-- Neural Network Pattern -->
+    <circle cx="-80" cy="-60" r="20" fill="#5C6BC0"/>
+    <circle cx="80" cy="-60" r="20" fill="#5C6BC0"/>
+    <circle cx="-80" cy="60" r="20" fill="#5C6BC0"/>
+    <circle cx="80" cy="60" r="20" fill="#5C6BC0"/>
+    <circle cx="0" cy="0" r="30" fill="#3F51B5"/>
+    
+    <line x1="-80" y1="-60" x2="0" y2="0" stroke="#7986CB" stroke-width="3"/>
+    <line x1="80" y1="-60" x2="0" y2="0" stroke="#7986CB" stroke-width="3"/>
+    <line x1="-80" y1="60" x2="0" y2="0" stroke="#7986CB" stroke-width="3"/>
+    <line x1="80" y1="60" x2="0" y2="0" stroke="#7986CB" stroke-width="3"/>
+    
+    <!-- Sparkles -->
+    <g opacity="0.8">
+      <path d="M -180,-120 l 12,20 l 20,12 l -20,12 l -12,20 l -12,-20 l -20,-12 l 20,-12 Z" fill="#FFF"/>
+      <path d="M 180,120 l 12,20 l 20,12 l -20,12 l -12,20 l -12,-20 l -20,-12 l 20,-12 Z" fill="#FFF"/>
+      <path d="M 220,-80 l 8,14 l 14,8 l -14,8 l -8,14 l -8,-14 l -14,-8 l 14,-8 Z" fill="#FFD700"/>
+    </g>
+  </g>
+  
+  <!-- Room Icon -->
+  <g transform="translate(540, 1100)">
+    <rect x="-120" y="-80" width="240" height="160" rx="10" fill="#FFF" opacity="0.3"/>
+    <rect x="-100" y="-60" width="200" height="120" fill="none" stroke="#FFF" stroke-width="4" stroke-dasharray="10 5"/>
+  </g>
+  
+  <text x="540" y="1400" font-family="Arial, sans-serif" font-size="60" font-weight="bold" fill="#FFF" text-anchor="middle">
+    Design Your
+  </text>
+  <text x="540" y="1480" font-family="Arial, sans-serif" font-size="60" font-weight="bold" fill="#FFF" text-anchor="middle">
+    Dream Space
+  </text>
+  <text x="540" y="1580" font-family="Arial, sans-serif" font-size="36" fill="#FFF" text-anchor="middle" opacity="0.9">
+    AI-powered interior design
+  </text>
+  <text x="540" y="1630" font-family="Arial, sans-serif" font-size="36" fill="#FFF" text-anchor="middle" opacity="0.9">
+    tailored to your taste
+  </text>
+</svg>
