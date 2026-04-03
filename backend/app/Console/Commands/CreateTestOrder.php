@@ -6,6 +6,8 @@ use App\Enums\Order\Status;
 use App\Enums\Users\Type;
 use App\Models\Order;
 use App\Models\User;
+use App\Models\WorkDirection;
+use App\Models\WorkType;
 use Illuminate\Console\Command;
 
 class CreateTestOrder extends Command
@@ -39,11 +41,21 @@ class CreateTestOrder extends Command
             return;
         }
 
+        $direction = WorkDirection::where('key', 'repair_and_construction')->first();
+        $workType = $direction
+            ? WorkType::where('work_direction_id', $direction->id)->where('key', 'turnkey_renovation')->first()
+            : null;
+
+        if (!$direction || !$workType) {
+            $this->error('❌ Направления работ не найдены. Выполните: php artisan db:seed --class=WorkDirectionsAndTypesSeeder');
+            return;
+        }
+
         // Создаем тестовый заказ
         $order = Order::create([
             'title' => 'Ремонт под ключ',
-            'work_direction' => 'repair',
-            'work_type' => 'full_repair',
+            'work_direction' => $direction->id,
+            'work_type' => $workType->id,
             'description' => 'Необходим полный ремонт квартиры под ключ. Включает демонтаж старых покрытий, выравнивание стен, укладку плитки, покраску, установку сантехники и электрики.',
             'city' => 'Дубай',
             'address' => 'Шариколподшипниковская улица, 17',

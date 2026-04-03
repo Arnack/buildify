@@ -11,6 +11,10 @@ return new class extends Migration
      */
     public function up(): void
     {
+        if (Schema::hasTable('design_image_generations')) {
+            return;
+        }
+
         Schema::create('design_image_generations', function (Blueprint $table) {
             $table->id();
             $table->string('generation_id')->unique()->index();

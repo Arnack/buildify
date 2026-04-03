@@ -24,6 +24,7 @@ DerivedData
 
 # Android/IntelliJ
 #
+android/app/src/debug/assets/index.android.bundle
 build/
 .idea
 .gradle

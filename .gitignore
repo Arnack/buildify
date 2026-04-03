@@ -1,4 +1,5 @@
 # Dependencies
+old/
 node_modules/
 vendor/
 
